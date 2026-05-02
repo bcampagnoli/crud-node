@@ -1,0 +1,28 @@
+{
+  "tasks": [
+    {
+      "id": "e0e4d331-c3b3-4d7e-a7f4-935ea31f5a96",
+      "title": "1889",
+      "description": "Golpe da república",
+      "completed_at": null,
+      "created_at": "2026-05-02T00:05:18.307Z",
+      "updated_at": "2026-05-02T00:05:18.308Z"
+    },
+    {
+      "id": "78a78997-2fca-443b-a0e8-cb410e1e418d",
+      "title": "1889",
+      "description": "Golpe da república",
+      "completed_at": "2026-05-02T00:10:36.797Z",
+      "created_at": "2026-05-02T00:10:36.799Z",
+      "updated_at": "2026-05-02T00:10:36.799Z"
+    },
+    {
+      "id": "a656eaa6-0ba5-4870-82a9-bf8e4d914811",
+      "title": "Brasil",
+      "description": "Golpe da república",
+      "completed_at": null,
+      "created_at": "2026-05-02T01:20:11.359Z",
+      "updated_at": "2026-05-02T09:25:09.384Z"
+    }
+  ]
+}
