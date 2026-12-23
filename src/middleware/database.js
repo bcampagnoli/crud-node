@@ -34,7 +34,7 @@ export class Database {
         if (search) {
             data = data.filter(row => {
                 return Object.entries(search).some(([key, value]) => {
-                    return row[key].toLowerCase().includes(value.toLowerCase());
+                    return String(row[key] ?? '').toLowerCase().includes(value.toLowerCase());
                 })
             })
         }
@@ -43,22 +43,28 @@ export class Database {
     }
 
     update(table, id, data) {
-        const rowIndex = this.#database[table].findIndex(row => row.id === id);
+        const rows = this.#database[table] ?? [];
+        const rowIndex = rows.findIndex(row => row.id === id);
 
-        if (rowIndex !== -1) {
-            this.#database[table][rowIndex] = {
-                ...this.#database[table][rowIndex],
-                ...data,
-            };
+        if (rowIndex === -1) {
+            return false;
         }
+
+        rows[rowIndex] = { ...rows[rowIndex], ...data };
+        this.persist();
+        return true;
     }
 
     delete(table, id) {
-        const rowIndex = this.#database[table].findIndex(row => row.id === id);
+        const rows = this.#database[table] ?? [];
+        const rowIndex = rows.findIndex(row => row.id === id);
 
-        if (rowIndex > -1) {
-            this.#database[table].splice(rowIndex, 1);
-            this.persist();
-        } 
+        if (rowIndex === -1) {
+            return false;
+        }
+
+        rows.splice(rowIndex, 1);
+        this.persist();
+        return true;
     }
 }
