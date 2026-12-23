@@ -1,17 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { buildRoutePath } from '../utils/build-route-path.js';
 import { Database } from './database.js';
-import path from 'node:path';
 const database = new Database();
 export const routes = [
     {
         method: 'POST',
         path: buildRoutePath('/tasks'),
         handler: (req, res) => {
-            const { title, description } = req.body;
+            const { title, description } = req.body ?? {};
 
             if (!title || !description) {
-                return res.status(400).json({ error: 'Title and description are required' });
+                return res
+                    .writeHead(400)
+                    .end(JSON.stringify({ error: 'Título e descrição são obrigatórios.' }));
             }
 
             const task = {
@@ -49,24 +50,27 @@ export const routes = [
         handler: (req, res) => {
             
             const { id } = req.params;
-            const { title, description } = req.body;
+            const { title, description } = req.body ?? {};
 
-            if (!req.body.title && !req.body.description) {
+            if (!title && !description) {
                 return res
                     .writeHead(400)
-                    .end(JSON.stringify({ error: 'At least title or description must be provided.' }));
+                    .end(JSON.stringify({ error: 'Informe pelo menos o título ou a descrição.' }));
             }
 
-            if (id) {
-                database.update('tasks', id, {
-                    title,
-                    description,
-                    updated_at: new Date(),
-                });
-                return res.writeHead(200).end();
-            } else {
-                return res.writeHead(400).end(JSON.stringify({ error: 'ID is required' }));
+            const updated = database.update('tasks', id, {
+                ...(title && { title }),
+                ...(description && { description }),
+                updated_at: new Date(),
+            });
+
+            if (!updated) {
+                return res
+                    .writeHead(404)
+                    .end(JSON.stringify({ error: 'Tarefa não encontrada.' }));
             }
+
+            return res.writeHead(200).end();
         }
 
     },
@@ -76,13 +80,13 @@ export const routes = [
         handler: (req, res) => {
             const { id } = req.params;
             
-            if (id) {
-                database.delete('tasks', id);
-                return res.writeHead(204).end();
-            } else {
-                return res.writeHead(400).end(JSON.stringify({ error: 'ID is required' }));
+            if (!database.delete('tasks', id)) {
+                return res
+                    .writeHead(404)
+                    .end(JSON.stringify({ error: 'Tarefa não encontrada.' }));
             }
-            
+
+            return res.writeHead(204).end();
         }
 
     },
